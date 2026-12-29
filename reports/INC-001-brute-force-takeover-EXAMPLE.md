@@ -1,8 +1,6 @@
 # Sentinel Incident Triage Report — Brute Force Leading to Account Takeover
 
-> **Worked example** showing the expected level of detail. Replace the bracketed
-> values with your own once you have run the lab. IPs, times and names below are
-> placeholders.
+> **Illustrative worked example** showing the incident triage format and the reasoning I apply. The IP addresses, times and names are illustrative.
 
 | Field | Value |
 |---|---|
@@ -16,8 +14,8 @@
 ## 1. Summary
 An external IP failed to log on to `WIN-SOCLAB01` 43 times, then logged on
 **successfully** to the `svc-backup` account 18 minutes later. The same account
-was then added to the local Administrators group. Confirmed **true positive** —
-account takeover with privilege escalation. Escalated to Tier 2.
+was then added to the local Administrators group. This indicates a **true
+positive** — account takeover with privilege escalation. Escalate to Tier 2.
 
 ## 2. What the alert claims
 - **Rule / query:** Detection 2, successful 4624 from an IP/account that had ≥10
@@ -34,7 +32,6 @@ account takeover with privilege escalation. Escalated to Tier 2.
   - 02:14 — EventID 4624 (success), `svc-backup`, same IP, LogonType 10.
   - 02:21 — EventID 4732, `svc-backup` added to **Administrators** by `svc-backup`.
   - 02:29 — EventID 1102, security log cleared on `WIN-SOCLAB01`.
-- **Screenshot:** `screenshots/inc-001-timeline.png`
 
 ## 4. Enrichment
 - **Source IP reputation:** `185.203.x.x` flagged on AbuseIPDB as a known RDP
@@ -59,7 +56,6 @@ account takeover with privilege escalation. Escalated to Tier 2.
   self-added to Administrators at 02:21, security log cleared at 02:29. Recommend
   isolating the host, disabling and resetting `svc-backup`, and hunting for
   lateral movement from it."
-- **Rule tuning:** n/a — true positive.
 
 ## 7. Defensive recommendation
 Enforce **account lockout** after a handful of failed logons, and **block RDP
