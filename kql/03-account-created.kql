@@ -1,0 +1,21 @@
+// ---------------------------------------------------------------------------
+// Detection 3: New Windows user account created
+// Data source: SecurityEvent, Event ID 4720 (a user account was created)
+// MITRE ATT&CK: T1136.001 Create Account: Local Account
+//
+// Attackers create accounts to keep access after the first break-in
+// (persistence). In a small environment, account creation is rare and every one
+// should be accounted for. This is a "know your normal" detection.
+// ---------------------------------------------------------------------------
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 4720                        // user account created
+| project
+    TimeGenerated,
+    NewAccount   = TargetAccount,
+    CreatedBy    = SubjectAccount,
+    Computer
+| sort by TimeGenerated desc
+// Triage tip: was this change expected? Match CreatedBy against your known
+// admins and the time against a change window. An account created at 03:00 by a
+// service account is not the same story as one created at 10:00 by IT.

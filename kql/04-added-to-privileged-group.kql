@@ -1,0 +1,25 @@
+// ---------------------------------------------------------------------------
+// Detection 4: User added to a privileged/security-enabled group
+// Data source: SecurityEvent
+//   4728 - member added to a security-enabled GLOBAL group
+//   4732 - member added to a security-enabled LOCAL group (e.g. Administrators)
+//   4756 - member added to a security-enabled UNIVERSAL group
+// MITRE ATT&CK: T1098 Account Manipulation / T1078.003 Valid Accounts: Local Admin
+//
+// Going from a normal user to a member of Administrators or Domain Admins is a
+// classic privilege-escalation / persistence step. Few events deserve a Tier 1
+// analyst's attention more than this one.
+// ---------------------------------------------------------------------------
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID in (4728, 4732, 4756)
+| project
+    TimeGenerated,
+    Group       = TargetAccount,
+    MemberAdded = MemberName,
+    AddedBy     = SubjectAccount,
+    EventID,
+    Computer
+| sort by TimeGenerated desc
+// Triage tip: filter to high-value groups to cut noise, e.g.
+// | where Group has_any ("Administrators", "Domain Admins", "Enterprise Admins")

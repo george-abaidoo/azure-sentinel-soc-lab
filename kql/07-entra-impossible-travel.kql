@@ -1,0 +1,28 @@
+// ---------------------------------------------------------------------------
+// Detection 7: Entra ID sign-ins from multiple countries (possible impossible travel)
+// Data source: SigninLogs
+// MITRE ATT&CK: T1078 Valid Accounts
+//
+// One user signing in successfully from two different countries in a short time
+// can't be physically travelling that fast — so one of the sessions may be an
+// attacker using stolen credentials (or the user is on a VPN, the most common
+// false positive). This is a simplified, teaching version of Microsoft's own
+// impossible-travel detection.
+// ---------------------------------------------------------------------------
+let timeWindow = 12h;
+SigninLogs
+| where TimeGenerated > ago(timeWindow)
+| where ResultType == 0                          // successful sign-ins only
+| extend Country = tostring(LocationDetails.countryOrRegion)
+| where isnotempty(Country)
+| summarize
+    Countries      = make_set(Country, 10),
+    CountryCount   = dcount(Country),
+    IPs            = make_set(IPAddress, 10),
+    SignInTimes    = make_list(TimeGenerated, 20)
+  by UserPrincipalName
+| where CountryCount > 1
+| sort by CountryCount desc
+// Triage tip: a corporate VPN or a cloud service is the usual innocent cause.
+// Check whether one of the IPs belongs to a known VPN/hosting provider before
+// escalating. That check is exactly the false-positive analysis a SOC values.

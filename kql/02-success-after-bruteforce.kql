@@ -1,0 +1,31 @@
+// ---------------------------------------------------------------------------
+// Detection 2: Successful logon after a brute force (possible account takeover)
+// Data source: SecurityEvent, Event IDs 4625 (failed) then 4624 (success)
+// MITRE ATT&CK: T1110 Brute Force -> T1078 Valid Accounts
+//
+// This is the dangerous one. Detection 1 says "someone is guessing." This says
+// "someone guessed right." A failure burst from an IP, then a SUCCESS from that
+// same IP, is a high-severity signal.
+// ---------------------------------------------------------------------------
+let timeWindow = 6h;
+let failureThreshold = 10;
+// Step 1: find IP/account pairs with a burst of failures
+let bruteForce =
+    SecurityEvent
+    | where TimeGenerated > ago(timeWindow)
+    | where EventID == 4625
+    | summarize FailedAttempts = count(), FirstFail = min(TimeGenerated), LastFail = max(TimeGenerated)
+        by Account, IpAddress
+    | where FailedAttempts >= failureThreshold;
+// Step 2: find successful logons
+let successes =
+    SecurityEvent
+    | where TimeGenerated > ago(timeWindow)
+    | where EventID == 4624
+    | project SuccessTime = TimeGenerated, Account, IpAddress, LogonType, Computer;
+// Step 3: keep successes that happened AFTER the failures, from the same IP+account
+bruteForce
+| join kind=inner successes on Account, IpAddress
+| where SuccessTime > LastFail
+| project Account, IpAddress, Computer, FailedAttempts, LastFail, SuccessTime, LogonType
+| sort by SuccessTime desc

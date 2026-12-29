@@ -1,0 +1,21 @@
+// ---------------------------------------------------------------------------
+// Detection 5: Security audit log cleared
+// Data source: SecurityEvent, Event ID 1102 (the audit log was cleared)
+// MITRE ATT&CK: T1070.001 Indicator Removal: Clear Windows Event Logs
+//
+// Clearing the security log is almost never legitimate on a server. Attackers do
+// it to destroy evidence of what they did. This should be a HIGH severity alert
+// on its own, with almost no tuning needed because true positives are rare and
+// false positives rarer.
+// ---------------------------------------------------------------------------
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID == 1102                        // audit log cleared
+| project
+    TimeGenerated,
+    ClearedBy = SubjectAccount,
+    Computer,
+    Activity
+| sort by TimeGenerated desc
+// Triage tip: this often appears AFTER other alerts on the same host. Pivot on
+// Computer and look at what happened in the hour before the log was cleared.

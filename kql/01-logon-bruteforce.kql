@@ -1,0 +1,25 @@
+// ---------------------------------------------------------------------------
+// Detection 1: Windows logon brute force
+// Data source: SecurityEvent, Event ID 4625 (an account failed to log on)
+// MITRE ATT&CK: T1110 Brute Force
+//
+// Idea: one source producing many failed logons in a short window is either a
+// brute-force attempt or a broken service/script. Either way a Tier 1 analyst
+// should look. Tune the threshold and window to your environment.
+// ---------------------------------------------------------------------------
+let timeWindow = 1h;
+let failureThreshold = 10;
+SecurityEvent
+| where TimeGenerated > ago(timeWindow)
+| where EventID == 4625                       // failed logon
+| summarize
+    FailedAttempts = count(),
+    TargetedAccounts = make_set(Account, 20),
+    DistinctAccounts = dcount(Account),
+    FirstSeen = min(TimeGenerated),
+    LastSeen  = max(TimeGenerated)
+  by IpAddress, Computer, LogonType
+| where FailedAttempts >= failureThreshold
+| sort by FailedAttempts desc
+// Note: for some logon types IpAddress is logged as "-". Those rows are still
+// worth reviewing — they are often local or service logons, not remote attacks.

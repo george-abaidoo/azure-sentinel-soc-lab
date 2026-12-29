@@ -1,0 +1,26 @@
+// ---------------------------------------------------------------------------
+// Detection 6: Entra ID (Azure AD) failed sign-ins
+// Data source: SigninLogs
+// MITRE ATT&CK: T1110 Brute Force (against cloud identities)
+//
+// The cloud equivalent of Detection 1. ResultType 0 means success; any non-zero
+// value is a failure, with ResultDescription explaining why. A burst of failures
+// against one account, or from one IP against many accounts (password spray), is
+// the signal.
+// ---------------------------------------------------------------------------
+let timeWindow = 24h;
+let failureThreshold = 10;
+SigninLogs
+| where TimeGenerated > ago(timeWindow)
+| where ResultType != 0                         // non-zero = failed sign-in
+| summarize
+    FailedAttempts  = count(),
+    DistinctUsers   = dcount(UserPrincipalName),
+    Users           = make_set(UserPrincipalName, 20),
+    Reasons         = make_set(ResultDescription, 5),
+    Locations       = make_set(Location, 10)
+  by IPAddress
+| where FailedAttempts >= failureThreshold
+| sort by FailedAttempts desc
+// Reading it: high FailedAttempts + high DistinctUsers from one IP = password
+// spray. High FailedAttempts against ONE user = targeted brute force.
