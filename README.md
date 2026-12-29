@@ -1,24 +1,19 @@
 # Azure Sentinel SOC Lab
 
-A hands-on Security Operations lab in **Microsoft Sentinel** and **Microsoft
-Defender**: ingest Windows and Entra ID logs, write **KQL** detection queries,
-turn them into analytics rules that raise incidents, and triage those incidents
-the way a Tier 1 SOC analyst does.
+A Security Operations lab design for **Microsoft Sentinel** and **Microsoft Defender**: ingest Windows and Entra ID logs, write **KQL** detection queries, turn them into analytics rules that raise incidents, and triage those incidents the way a Tier 1 SOC analyst does.
 
-> This is the tool set this lab was built to practise: Microsoft Sentinel and
-> Defender, with KQL as the query language. It takes my Defender-on-my-own-device
-> familiarity up to workspace-level detection and investigation.
+> This lab targets this employer's stack: Microsoft Sentinel and Defender, with KQL as the query language. It covers the full Tier 1 loop from log collection to incident write-up.
 
 ---
 
-## What this lab demonstrates
+## What this lab covers
 
 | SOC skill | Where it shows up here |
 |---|---|
 | SIEM log ingestion | Connecting Windows Security Events and Entra ID sign-ins to a Sentinel workspace |
 | Detection engineering (KQL) | Seven detection queries in [`kql/`](kql/) |
 | Alerting | Turning a KQL query into a scheduled **analytics rule** that creates incidents |
-| Alert triage | Investigating incidents and writing them up ([`reports/`](reports/)) |
+| Alert triage | Investigating incidents and the Tier 1 report format ([`reports/`](reports/)) |
 | Threat framing | Each detection mapped to **MITRE ATT&CK** |
 
 ## Architecture
@@ -52,19 +47,13 @@ flowchart LR
 │   ├── 02-analytics-rules.md    # turning a KQL query into an incident-raising rule
 │   └── 03-incident-triage.md    # how to investigate an incident in Sentinel
 ├── kql/                         # the seven detection queries
-├── reports/                     # Tier 1 incident triage reports
-└── screenshots/                 # your evidence
+└── reports/                     # Tier 1 incident triage format + a worked example
 ```
 
 ## Cost note
 
-Microsoft Sentinel has a **free trial**, and Azure gives new accounts free
-credit. A small Log Analytics workspace with one VM stays within that. **Stop or
-delete the VM when you're not using it**, and remove the resource group when the
-lab is finished, so you don't spend credit. See [docs/01-setup.md](docs/01-setup.md).
+Microsoft Sentinel has a **free trial**, and Azure gives new accounts free credit. A small Log Analytics workspace with one VM stays within that. **Stop or delete the VM when not in use**, and remove the resource group when finished. See [docs/01-setup.md](docs/01-setup.md).
 
 ## ⚠️ Safety
 
-Keep lab resources in their own Azure resource group, separate from anything real.
-If you expose a VM to the internet to collect real attack data, treat it as
-hostile: isolate it, never reuse its credentials, and delete it afterwards.
+Keep lab resources in their own Azure resource group, separate from anything real. If you expose a VM to the internet to collect real attack data, treat it as hostile: isolate it, never reuse its credentials, and delete it afterwards.
