@@ -1,8 +1,8 @@
 # Azure Sentinel SOC Lab
 
-A Security Operations lab design for **Microsoft Sentinel** and **Microsoft Defender**: ingest Windows and Entra ID logs, write **KQL** detection queries, turn them into analytics rules that raise incidents, and triage those incidents the way a Tier 1 SOC analyst does.
+A Security Operations lab design for **Microsoft Sentinel** and **Microsoft Defender**: ingest Windows and Entra ID logs, write **KQL** detection queries, turn them into analytics rules that raise incidents, and triage those incidents effectively.
 
-> This lab targets this employer's stack: Microsoft Sentinel and Defender, with KQL as the query language. It covers the full Tier 1 loop from log collection to incident write-up.
+> This lab targets this stack: Microsoft Sentinel and Defender, with KQL as the query language. It covers everything from log collection to incident write-up.
 
 ---
 
