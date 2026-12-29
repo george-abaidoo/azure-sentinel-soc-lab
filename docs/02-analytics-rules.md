@@ -2,7 +2,7 @@
 
 A KQL query you run by hand finds things *when you look*. An **analytics rule**
 runs that query on a schedule and raises an **incident** when it returns results,
-so the SOC is told without anyone watching. Turning a good query into a good rule
+so that the analyst is told without anyone watching. Turning a good query into a good rule
 is the detection-engineering half of the job.
 
 ## Creating the rule
@@ -48,7 +48,6 @@ Sentinel → **Analytics → Create → Scheduled query rule**.
 
 ## Why severity and grouping matter
 
-A SOC drowns if every rule is High and every alert is its own incident. Setting
+One would drowns if every rule is High and every alert is its own incident. Setting
 severity by real impact, and grouping alerts into one incident per attacker, is
-how a SOC stays able to respond. Showing in an interview that you think about
-alert *volume*, not just detection, is a sign of maturity most juniors don't have.
+how one stays able to respond
